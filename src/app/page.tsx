@@ -140,11 +140,10 @@ export default function NutritionCalculator() {
   return (
     <AppShell
       title="栄養戦略計算"
-      subtitle="IVH・経腸・経口栄養製剤の熱量・栄養素計算"
       maxWidth="6xl"
     >
       {/* 免責・注意書き */}
-      <div className="mb-6 flex gap-2 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950 px-4 py-3 text-xs text-amber-800 dark:text-amber-300">
+      <div className="note-warn mb-4 flex gap-2">
         <AlertTriangle size={14} className="mt-0.5 shrink-0" />
         <span>
           製剤データは概算値です。投与前に必ず最新の添付文書で栄養素含量を確認してください。
@@ -155,7 +154,7 @@ export default function NutritionCalculator() {
         {/* 左カラム：製品選択 */}
         <div className="lg:col-span-2 flex flex-col gap-4">
           {/* 患者体重 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+          <div className="card">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
               患者体重（任意）
             </p>
@@ -168,27 +167,23 @@ export default function NutritionCalculator() {
                 value={weight}
                 onChange={(e) => setWeight(e.target.value)}
                 placeholder="例: 15.5"
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                className="field"
               />
               <span className="text-sm text-slate-500 dark:text-slate-400 shrink-0">kg</span>
             </div>
           </div>
 
           {/* カテゴリタブ */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+          <div className="card">
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3">
               製品カテゴリ
             </p>
-            <div className="flex flex-wrap gap-1.5 mb-4">
+            <div className="chips mb-4">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => handleCategoryChange(cat)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                    selectedCategory === cat
-                      ? "bg-blue-500 text-white"
-                      : "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
-                  }`}
+                  aria-pressed={selectedCategory === cat}
                 >
                   {CATEGORY_LABELS[cat].split("（")[0]}
                 </button>
@@ -202,7 +197,7 @@ export default function NutritionCalculator() {
             <select
               value={selectedProductId}
               onChange={(e) => setSelectedProductId(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-400 mb-3"
+              className="field mb-3"
             >
               <option value="">-- 選択してください --</option>
               {categoryProducts.map((p) => (
@@ -223,14 +218,14 @@ export default function NutritionCalculator() {
                     step="0.5"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    className="w-24 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    className="field w-24"
                   />
                   <span className="text-sm text-slate-500 dark:text-slate-400">
                     {product.unit}
                   </span>
                   <button
                     onClick={handleAdd}
-                    className="ml-auto flex items-center gap-1.5 rounded-lg bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 text-sm font-medium transition-colors"
+                    className="ml-auto flex items-center gap-1.5 rounded-lg bg-accent-fill hover:bg-accent-hover text-white px-3 py-2 text-sm font-medium transition-colors"
                   >
                     <Plus size={14} />
                     追加
@@ -247,7 +242,7 @@ export default function NutritionCalculator() {
             const amt = parseFloat(amount) || 1;
             const scaled = scaleNutrients(n, amt);
             return (
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+              <div className="card">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
                   プレビュー（{fmt(amt, 1)}{product.unit}あたり）
                 </p>
@@ -279,7 +274,7 @@ export default function NutritionCalculator() {
         {/* 右カラム：処方リスト + 合計 */}
         <div className="lg:col-span-3 flex flex-col gap-4">
           {/* 処方内容 */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+          <div className="card">
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3">
               処方内容
             </p>
@@ -292,7 +287,7 @@ export default function NutritionCalculator() {
                 {regimen.map((item) => (
                   <div
                     key={item.key}
-                    className="flex items-center gap-3 rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 px-3 py-2"
+                    className="flex items-center gap-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-3 py-2"
                   >
                     <span className="flex-1 text-sm text-slate-700 dark:text-slate-200 truncate">
                       {item.product.name}
@@ -304,7 +299,7 @@ export default function NutritionCalculator() {
                         step="0.5"
                         value={item.amount}
                         onChange={(e) => handleAmountChange(item.key, e.target.value)}
-                        className="w-16 rounded border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 px-2 py-1 text-sm text-center text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-400"
+                        className="field h-8 px-2 text-xs w-16 text-center"
                       />
                       <span className="text-xs text-slate-500 dark:text-slate-400">
                         {item.product.unit}
@@ -325,7 +320,7 @@ export default function NutritionCalculator() {
 
           {/* 栄養素合計 */}
           {!isEmpty && (
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+            <div className="card">
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-4">
                 1日合計
               </p>
@@ -333,33 +328,17 @@ export default function NutritionCalculator() {
               {/* メイン指標 */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                 {[
-                  { label: "熱量", value: fmt(totals.energy_kcal), unit: "kcal", color: "blue" },
-                  { label: "タンパク", value: fmt(totals.protein_g), unit: "g", color: "green" },
-                  { label: "脂質", value: fmt(totals.fat_g), unit: "g", color: "orange" },
-                  { label: "糖質", value: fmt(totals.carb_g), unit: "g", color: "purple" },
-                ].map(({ label, value, unit, color }) => (
+                  { label: "熱量", value: fmt(totals.energy_kcal), unit: "kcal" },
+                  { label: "タンパク", value: fmt(totals.protein_g), unit: "g" },
+                  { label: "脂質", value: fmt(totals.fat_g), unit: "g" },
+                  { label: "糖質", value: fmt(totals.carb_g), unit: "g" },
+                ].map(({ label, value, unit }) => (
                   <div
                     key={label}
-                    className={`rounded-xl p-3 ${
-                      color === "blue"
-                        ? "bg-blue-50 dark:bg-blue-950"
-                        : color === "green"
-                        ? "bg-emerald-50 dark:bg-emerald-950"
-                        : color === "orange"
-                        ? "bg-orange-50 dark:bg-orange-950"
-                        : "bg-purple-50 dark:bg-purple-950"
-                    }`}
+                    className="rounded-md border border-slate-200 p-3 dark:border-slate-800"
                   >
                     <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">{label}</p>
-                    <p className={`text-lg font-bold ${
-                      color === "blue"
-                        ? "text-blue-600 dark:text-blue-400"
-                        : color === "green"
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : color === "orange"
-                        ? "text-orange-600 dark:text-orange-400"
-                        : "text-purple-600 dark:text-purple-400"
-                    }`}>
+                    <p className="num-md">
                       {value}
                       <span className="text-xs font-normal ml-1 text-slate-500 dark:text-slate-400">{unit}</span>
                     </p>
@@ -383,7 +362,7 @@ export default function NutritionCalculator() {
               </div>
 
               {/* 水分 */}
-              <div className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-slate-700/50 px-4 py-2 mb-4">
+              <div className="flex items-center justify-between rounded-xl bg-slate-50 dark:bg-slate-800/50 px-4 py-2 mb-4">
                 <span className="text-sm text-slate-600 dark:text-slate-300">水分</span>
                 <div className="text-right">
                   <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
@@ -413,7 +392,7 @@ export default function NutritionCalculator() {
                 ].map(([label, value, unit]) => (
                   <div
                     key={label as string}
-                    className="rounded-lg border border-slate-100 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 px-3 py-2"
+                    className="rounded-lg border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-3 py-2"
                   >
                     <p className="text-xs text-slate-500 dark:text-slate-400">{label as string}</p>
                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
@@ -433,7 +412,7 @@ export default function NutritionCalculator() {
 
               {/* IVH専用指標：NPC/N比 */}
               {(totals.carb_g > 0 || totals.fat_g > 0) && nitrogen > 0 && (
-                <div className="rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/30 px-4 py-3">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/30 px-4 py-3">
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
                     NPC / 窒素比
                   </p>
@@ -454,7 +433,7 @@ export default function NutritionCalculator() {
                       <p className="text-xs text-slate-400 dark:text-slate-500">NPC/N比</p>
                       <p className={`font-bold text-base ${
                         npcnRatio !== null && npcnRatio >= 100 && npcnRatio <= 250
-                          ? "text-emerald-600 dark:text-emerald-400"
+                          ? "text-slate-900 dark:text-white"
                           : "text-amber-600 dark:text-amber-400"
                       }`}>
                         {npcnRatio !== null ? fmt(npcnRatio, 0) : "—"}
